@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d9b27a"/><stop offset=".45" stop-color="#8a2a3d"/><stop offset="1" stop-color="#2b0511"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#g)"/><circle cx="400.0" cy="200.0" r="180.0" fill="#fbeec4" opacity=".18"/><g transform="translate(400.0 310.0) scale(1.0)" fill="#1c0208" stroke="#e8cf95" stroke-width="3">
+<path d="M-150 110V-20L0-120 150-20v130z"/><path d="M-35 110V40q35-55 70 0v70z" fill="#c49a52"/><circle cx="0" cy="-35" r="24" fill="#c49a52"/><path d="M0-120v-50M-18-152h36" fill="none"/></g>
+<text x="400.0" y="65.0" text-anchor="middle" font-family="Georgia,serif" font-size="27.5" fill="#fff4d6">Ceremony venue photo</text></svg>

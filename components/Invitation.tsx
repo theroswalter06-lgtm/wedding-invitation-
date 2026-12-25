@@ -1,0 +1,71 @@
+"use client";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { wedding } from "@/lib/config";
+import MusicPlayer from "./MusicPlayer";
+import Nav from "./Nav";
+import Opening, { type Phase } from "./Opening";
+import Particles from "./Particles";
+import Home from "./sections/Home";
+import SaveTheDate from "./sections/SaveTheDate";
+import Celebration from "./sections/Celebration";
+import Story from "./sections/Story";
+import Entourage from "./sections/Entourage";
+import Gallery from "./sections/Gallery";
+import { Attire, Faqs, Footer, Gift } from "./sections/Extras";
+import Rsvp from "./sections/Rsvp";
+
+export default function Invitation() {
+  const [phase, setPhase] = useState<Phase | "open">("closed");
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const audio = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    history.scrollRestoration = "manual";
+    document.body.style.overflow = phase === "open" ? "" : "hidden";
+  }, [phase]);
+
+  // play() must be called directly inside the click, or iPhones and Android will block it
+  const play = () => { audio.current?.play().catch(() => setPlaying(false)); };
+
+  const open = () => {
+    play();
+    setPhase("loading");
+    setTimeout(() => setPhase("opening"), 1100);
+  };
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <audio ref={audio} src={wedding.music.src} loop preload="metadata" muted={muted}
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+      <Particles />
+      <AnimatePresence>
+        {phase !== "open" && <Opening key="o" phase={phase} onOpen={open} onDone={() => setPhase("open")} />}
+      </AnimatePresence>
+
+      <motion.main inert={phase !== "open"} initial={false} animate={{ opacity: phase === "open" ? 1 : 0 }} transition={{ duration: 1.2 }}
+        className="relative mx-auto max-w-[500px] overflow-x-clip bg-[radial-gradient(ellipse_at_top,#5a0d24,#2b0511_45%,#24040e)] shadow-[0_0_60px_#000] md:max-w-[760px] md:border-x md:border-gold-500/40">
+        <Home />
+        <SaveTheDate />
+        <Celebration />
+        <Story />
+        <Entourage />
+        <Gallery />
+        <Attire />
+        <Gift />
+        <Faqs />
+        <Rsvp />
+        <Footer />
+      </motion.main>
+
+      {phase === "open" && (
+        <>
+          <Nav />
+          <MusicPlayer playing={playing} muted={muted}
+            onToggle={() => (playing ? audio.current?.pause() : play())} onMute={() => setMuted((m) => !m)} />
+        </>
+      )}
+    </MotionConfig>
+  );
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d9b27a"/><stop offset=".45" stop-color="#8a2a3d"/><stop offset="1" stop-color="#2b0511"/></linearGradient></defs>
+<rect width="800" height="1000" fill="url(#g)"/><circle cx="400.0" cy="400.0" r="288.0" fill="#fbeec4" opacity=".18"/><g transform="translate(400.0 300.0) scale(1.3333333333333333)">
+<circle cx="-48" cy="30" r="40" fill="#1c0208"/><path d="M-108 330V150q0-72 60-72t62 72l-8 180z" fill="#1c0208"/>
+<circle cx="42" cy="64" r="36" fill="#f3e7cf"/><path d="M50 30q70 20 70 150l-30-40z" fill="#f3e7cf" opacity=".45"/><path d="M14 108h56l-10 70q60 80 80 152H-26q22-90 52-152z" fill="#f3e7cf"/></g>
+<text x="400.0" y="130.0" text-anchor="middle" font-family="Georgia,serif" font-size="44.0" fill="#fff4d6">Gallery photo 3</text></svg>
