@@ -14,7 +14,7 @@ export default function Entourage() {
         ))}
       </div>
       <AnimatePresence mode="wait">
-        <motion.div key={tab} role="tabpanel" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="card mt-5 space-y-6 p-7">
+        <motion.div key={tab} role="tabpanel" initial={{ opacity: 0, rotateY: 80 }} animate={{ opacity: 1, rotateY: 0 }} exit={{ opacity: 0, rotateY: -80 }} transition={{ duration: 0.4 }} style={{ transformPerspective: 1300 }} className="card mt-5 space-y-6 p-7">
           {wedding.entourage[tab].groups.map((g) => (
             <div key={g.role}>
               <h3 className="font-caps text-[.7rem] tracking-[.28em] text-gold-500">{g.role.toUpperCase()}</h3>

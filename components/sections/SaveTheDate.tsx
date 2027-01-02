@@ -1,8 +1,9 @@
 "use client";
-import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { wedding, fmtDate } from "@/lib/config";
+import { Flip, Tilt } from "../motion3d";
 import { Corners } from "../Ornaments";
+import Rings from "../Rings";
 import { Reveal, Section } from "../ui";
 
 function useCountdown(target: string) {
@@ -22,17 +23,18 @@ function Calendar({ iso }: { iso: string }) {
   const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
   const length = new Date(Date.UTC(y, m, 0)).getUTCDate();
   return (
-    <div className="card mx-auto mt-8 max-w-xs p-5" aria-label={`Calendar, ${fmtDate(iso)}`}>
+    <div className="mx-auto mt-10 max-w-xs">
+    <Tilt className="card p-5"><div className="solid" role="group" aria-label={`Calendar, ${fmtDate(iso)}`}>
       <p className="font-caps tracking-[.2em]">{fmtDate(iso, { month: "long", year: "numeric" }).toUpperCase()}</p>
-      <div className="mt-3 grid grid-cols-7 gap-y-1 text-base">
+      <div className="solid mt-3 grid grid-cols-7 gap-y-1 text-base">
         {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i} className="font-caps text-xs text-gold-500">{d}</span>)}
         {Array.from({ length: first }, (_, i) => <span key={`e${i}`} />)}
         {Array.from({ length }, (_, i) => i + 1).map((d) => (
           <span key={d} data-wedding={d === day || undefined}
-            className={d === day ? "mx-auto grid size-7 place-items-center rounded-full bg-gold-300 font-semibold text-wine-900 shadow-[0_0_18px_#f6e7c1]" : "grid h-7 place-items-center"}>{d}</span>
+            className={d === day ? "coin lift-3 mx-auto grid size-8 place-items-center rounded-full font-semibold text-wine-900" : "grid h-7 place-items-center"}>{d}</span>
         ))}
       </div>
-    </div>
+    </div></Tilt></div>
   );
 }
 
@@ -42,12 +44,13 @@ export default function SaveTheDate() {
     <div className="relative">
       <Corners size="w-24" />
       <Section id="save-the-date" title="Save the Date" kicker="COUNTING THE MOMENTS">
+        <Rings />
         <Reveal>
           <div className="flex justify-center gap-2.5" data-testid="countdown">
             {(c?.parts ?? [["Days", 0], ["Hours", 0], ["Minutes", 0], ["Seconds", 0]] as const).map(([label, v]) => (
-              <div key={label} className="card w-[4.6rem] py-3 md:w-24">
-                <motion.p key={v} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="font-caps gold-text text-2xl md:text-3xl">{c ? String(v).padStart(2, "0") : "--"}</motion.p>
-                <p className="font-caps text-[.52rem] tracking-widest text-gold-500">{label.toUpperCase()}</p>
+              <div key={label} className="tile w-[4.7rem] p-1.5 pb-2.5 md:w-28">
+                <Flip value={c ? String(v).padStart(2, "0") : "--"} />
+                <p className="font-caps mt-2 text-[.52rem] tracking-widest text-gold-500">{label.toUpperCase()}</p>
               </div>
             ))}
           </div>

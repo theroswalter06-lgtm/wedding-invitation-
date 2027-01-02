@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { wedding } from "@/lib/config";
+import { Ink, Tilt } from "../motion3d";
 import { Corners, Divider } from "../Ornaments";
 import { Modal, Reveal, Section } from "../ui";
 
@@ -25,22 +26,50 @@ export function Attire() {
         <ul className="my-6 flex justify-center gap-3">
           {a.palette.map((c) => (
             <li key={c.name} className="w-14">
-              <span className="mx-auto block size-11 rounded-full border-2 border-gold-300 shadow-[0_0_14px_#c49a5255]" style={{ background: c.hex }} />
+              <span className="orb mx-auto block size-12 rounded-full" style={{ backgroundColor: c.hex }} />
               <span className="mt-1 block text-sm leading-tight">{c.name}</span>
             </li>
           ))}
         </ul>
         <div className="grid grid-cols-2 gap-3">
           {([["Ladies", a.ladies, true], ["Gentlemen", a.gentlemen, false]] as const).map(([t, text, gown]) => (
-            <div key={t} className="card p-4">
+            <Tilt key={t} className="card p-4">
               <h3 className="font-script gold-text text-3xl">{t}</h3>
-              <Figure gown={gown} />
+              <div className="lift-3 drop-shadow-[0_14px_10px_#000b]"><Figure gown={gown} /></div>
               <p className="mt-2 text-base">{text}</p>
-            </div>
+            </Tilt>
           ))}
         </div>
       </Reveal>
     </Section>
+  );
+}
+
+/** A wrapped present built from real 3D faces. The lid lifts when it comes into view. */
+function GiftBox() {
+  const face = "gift-face absolute left-1/2 top-1/2 [backface-visibility:hidden]";
+  const box = (w: number, h: number, lid: boolean) => (
+    <>
+      {[0, 90, 180, 270].map((r) => <span key={r} className={face} style={{ width: w, height: h, margin: `${-h / 2}px ${-w / 2}px`, transform: `rotateY(${r}deg) translateZ(${w / 2}px)`, filter: `brightness(${1 - (r / 90) * 0.13})` }} />)}
+      {lid && <span className={`${face} gift-top`} style={{ width: w, height: w, margin: -w / 2, transform: `rotateX(90deg) translateZ(${h / 2}px)` }} />}
+    </>
+  );
+  return (
+    <motion.div aria-hidden className="relative z-10 mx-auto -mb-12 h-44 w-48 [perspective:900px]" initial="shut" whileInView="open" viewport={{ once: true, amount: 0.9 }}>
+      <div className="absolute bottom-3 left-1/2 h-5 w-40 -translate-x-1/2 rounded-[50%] bg-black/70 blur-md" />
+      <div className="gift-turn absolute inset-0 [transform-style:preserve-3d]">
+        <div className="absolute left-1/2 top-[62%] [transform-style:preserve-3d]">{box(92, 72, false)}</div>
+        <motion.div className="absolute left-1/2 top-[38%] [transform-style:preserve-3d]" transition={{ delay: 0.6, duration: 1.4, type: "spring", bounce: 0.35 }}
+          variants={{ shut: { y: 0, rotateZ: 0 }, open: { y: -24, rotateZ: -9 } }}>
+          {box(102, 24, true)}
+          {[0, 90].map((r) => (
+            <svg key={r} viewBox="0 0 80 40" className="absolute left-0 top-0 w-20" style={{ transform: `translate(-50%,-52px) rotateY(${r}deg)` }}>
+              <path d="M40 38C20 40 4 26 10 12C18 0 36 14 40 38C44 14 62 0 70 12C76 26 60 40 40 38Z" fill="#b98d4355" stroke="#f0cf85" strokeWidth="5" />
+            </svg>
+          ))}
+        </motion.div>
+      </div>
+    </motion.div>
   );
 }
 
@@ -49,7 +78,8 @@ export function Gift() {
   const g = wedding.gift;
   return (
     <Section id="gift" title="Gift Guide">
-      <Reveal className="card mx-auto max-w-md px-6 py-9">
+      <GiftBox />
+      <Reveal className="card mx-auto max-w-md px-6 pb-9 pt-16">
         <p>{g.message}</p>
         <button className="btn-gold mt-6" onClick={() => setOpen(true)}>VIEW QR CODES</button>
         <p className="font-caps mt-4 text-xs tracking-widest text-gold-500">{g.accounts.map((x) => x.bank).join(" · ")}</p>
@@ -89,7 +119,7 @@ export function Faqs() {
             </h3>
             <AnimatePresence initial={false}>
               {open === i && (
-                <motion.div id={`faq-${i}`} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                <motion.div id={`faq-${i}`} initial={{ height: 0, opacity: 0, rotateX: -70 }} animate={{ height: "auto", opacity: 1, rotateX: 0 }} exit={{ height: 0, opacity: 0, rotateX: -70 }} style={{ transformPerspective: 800, transformOrigin: "50% 0" }} className="overflow-hidden">
                   <p className="pb-4">{f.a}</p>
                 </motion.div>
               )}
@@ -105,7 +135,7 @@ export function Footer() {
   return (
     <footer className="relative px-6 pb-44 pt-16 text-center">
       <Corners size="w-24" />
-      <p className="font-script gold-text text-5xl leading-[1.3]">Thank you</p>
+      <div className="font-script gold-3d text-5xl leading-[1.3]"><Ink><span className="gold-text">Thank you</span></Ink></div>
       <p>for being part of our story</p>
       <Divider className="my-4" />
       <p className="font-caps text-xs tracking-[.3em]">WITH LOVE</p>

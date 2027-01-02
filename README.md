@@ -1,6 +1,6 @@
 # Wedding invitation website
 
-Next.js, Tailwind CSS, Framer Motion, Supabase. Guest site at `/`, couple's dashboard at `/admin`.
+Next.js, Tailwind CSS, Framer Motion, Three.js (3D), Supabase. Guest site at `/`, couple's dashboard at `/admin`.
 
 ## 1. Run it on your computer
 1. Install Node.js 20 or newer (nodejs.org).
@@ -30,6 +30,11 @@ Next.js, Tailwind CSS, Framer Motion, Supabase. Guest site at `/`, couple's dash
 | Guests, seats, codes, RSVP deadline | `/admin` dashboard |
 
 Keep `+08:00` on the dates. Text in [brackets] is a placeholder.
+
+### 3D and film mode
+- **Watch as a film** (opening screen, or the film icon beside the music controls) plays the whole site by itself. Any scroll, swipe or key stops it. Chapter order and pauses: top of `components/Film.tsx`.
+- Chapel opening: `components/three/chapel.ts` (`FLIGHT` = its length in seconds). Rings: `components/three/rings.ts`.
+- Guests who ask their device for less motion, or whose device has no WebGL, get the simpler flat doors automatically.
 
 ## 4. Put it online (Vercel, free plan)
 1. Push the folder to a private GitHub repository.

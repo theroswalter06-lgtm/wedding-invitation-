@@ -1,7 +1,9 @@
 "use client";
 import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { wedding, fmtDate } from "@/lib/config";
 import { Divider } from "./Ornaments";
+import type { Chapel } from "./three/chapel";
 
 export type Phase = "closed" | "loading" | "opening";
 
@@ -51,10 +53,44 @@ const Curtain = ({ side }: { side: "left" | "right" }) => (
   </svg>
 );
 
-export default function Opening({ phase, onOpen, onDone }: { phase: Phase; onOpen: () => void; onDone: () => void }) {
+type Props = { phase: Phase; onOpen: (film: boolean) => void; onReady: () => void; onDone: () => void };
+
+export default function Opening({ phase, onOpen, onReady, onDone }: Props) {
   const open = phase === "opening";
+  const canvas = useRef<HTMLCanvasElement>(null), chapel = useRef<Chapel | null>(null);
+  // "css" = the simpler doors, for old devices, slow connections and guests who prefer less motion
+  const [stage, setStage] = useState<"pending" | "3d" | "css">("pending");
+  const [white, setWhite] = useState(false);
+  const done = useRef(onDone), ready = useRef(onReady);
+  done.current = onDone; ready.current = onReady;
+
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setStage("css"); return; }
+    let gone = false;
+    const slow = setTimeout(() => { gone = true; setStage("css"); }, 8000);
+    import("./three/chapel").then(({ createChapel }) => {
+      if (gone) return;
+      chapel.current = createChapel(canvas.current!); setStage("3d");
+    }).catch(() => { if (!gone) setStage("css"); }).finally(() => clearTimeout(slow));
+    return () => { gone = true; clearTimeout(slow); chapel.current?.dispose(); chapel.current = null; };
+  }, []);
+
+  // the doors wait until the scene has loaded
+  useEffect(() => {
+    if (phase !== "loading" || stage === "pending") return;
+    const t = setTimeout(() => ready.current(), 1100);
+    return () => clearTimeout(t);
+  }, [phase, stage]);
+
+  useEffect(() => {
+    if (open && stage === "3d") chapel.current?.open(() => setWhite(true), () => done.current());
+  }, [open, stage]);
+
   return (
     <motion.div className="fixed inset-0 z-40 overflow-hidden" exit={{ opacity: 0 }} transition={{ duration: 0.9 }}>
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,#4a0b1f,#14020a_75%)]" />
+      <canvas ref={canvas} aria-hidden className={`absolute inset-0 size-full transition-opacity duration-1000 ${stage === "3d" ? "opacity-100" : "opacity-0"}`} />
+      {stage === "css" && <>
       {/* light behind the doors */}
       <motion.div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 55%, #fffaf0 0%, #f4d99c 35%, #8c5a2b 75%, #2b0511 100%)" }}
         initial={{ opacity: 0 }} animate={{ opacity: open ? 1 : 0 }} transition={{ duration: 1.1 }} />
@@ -66,31 +102,44 @@ export default function Opening({ phase, onOpen, onDone }: { phase: Phase; onOpe
       <motion.div className="absolute inset-0" animate={{ opacity: open ? 0 : 1 }} transition={{ duration: 1.6, delay: open ? 0.5 : 0 }}>
         <Curtain side="left" /><Curtain side="right" />
       </motion.div>
-      {open && (
+      </>}
+      {open && stage === "3d" && (
+        <>
+          <motion.div className="pointer-events-none absolute inset-0 bg-[#fdf6ea]" initial={{ opacity: 0 }} animate={{ opacity: white ? 1 : 0 }} transition={{ duration: 1.4, ease: "easeIn" }} />
+          <motion.button initial={{ opacity: 0 }} animate={{ opacity: white ? 0 : 1 }} transition={{ delay: white ? 0 : 1.2 }} onClick={onDone}
+            className="font-caps absolute bottom-6 right-4 z-10 min-h-11 cursor-pointer rounded-full bg-wine-950/50 px-5 text-[.65rem] tracking-[.25em] text-gold-200">SKIP</motion.button>
+        </>
+      )}
+      {open && stage === "css" && (
         <motion.div className="absolute inset-0 bg-[#fdf6ea]" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
           transition={{ delay: 1.7, duration: 0.8 }} onAnimationComplete={onDone} />
       )}
 
-      <motion.div className="absolute inset-0 grid place-items-center px-6" animate={{ opacity: open ? 0 : 1, scale: open ? 1.08 : 1 }}
-        transition={{ duration: 0.5 }} style={{ pointerEvents: open ? "none" : "auto" }}>
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1 }}
-          className="w-full max-w-sm rounded-t-[999px] rounded-b-3xl border border-gold-500 bg-wine-950/90 px-6 pb-9 pt-16 text-center shadow-[0_0_60px_#000c,inset_0_0_0_6px_#1c0208,inset_0_0_0_7px_#c49a5266]">
-          <p className="font-caps text-[.68rem] tracking-[.3em] text-gold-300">YOU ARE CORDIALLY INVITED TO</p>
+      <motion.div className="absolute inset-0 grid place-items-center px-6" animate={{ opacity: open ? 0 : 1, scale: open ? 1.5 : 1, rotateX: open ? -28 : 0, y: open ? -60 : 0 }}
+        transition={{ duration: 0.9, ease: [0.5, 0, 0.8, 0.5] }} style={{ pointerEvents: open ? "none" : "auto", transformPerspective: 1100 }}>
+        <motion.div initial={{ opacity: 0, y: 60, rotateX: 32 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 1.5, ease: [0.2, 0.8, 0.2, 1] }} style={{ transformPerspective: 1100 }}
+          className="w-full max-w-[21rem] rounded-t-[999px] rounded-b-3xl border border-gold-500 bg-wine-950/80 px-6 pb-6 pt-16 text-center shadow-[0_40px_80px_#000d,0_0_60px_#000c,inset_0_2px_0_#ffe9b855,inset_0_0_0_6px_#1c0208,inset_0_0_0_7px_#c49a5266]">
+          <p className="font-caps text-[.68rem] tracking-[.3em] text-gold-300">YOU ARE CORDIALLY<br />INVITED TO</p>
           <p className="mt-1 italic text-gold-300">the wedding of</p>
-          <h1 className="font-script mt-3 text-6xl leading-[1.15]">
+          <h1 className="font-script mt-3 gold-3d text-6xl leading-[1.15]">
             <span className="gold-text block">{wedding.groom}</span>
             <span className="block text-3xl text-gold-500">&amp;</span>
             <span className="gold-text block">{wedding.bride}</span>
           </h1>
           <Divider className="my-4 !w-44" />
           <p className="font-caps text-sm tracking-[.2em]">{fmtDate(wedding.dateISO).toUpperCase()}</p>
-          <div className="mt-6 h-14">
+          <div className="mt-6 h-24">
             {phase === "closed" ? (
-              <motion.button className="btn-gold" onClick={onOpen}
+              <>
+              <motion.button className="btn-gold" onClick={() => onOpen(false)}
                 animate={{ boxShadow: ["0 0 14px #e8cf9566", "0 0 36px #f6e7c1cc", "0 0 14px #e8cf9566"] }}
                 transition={{ repeat: Infinity, duration: 2.4 }}>
                 OPEN INVITATION
               </motion.button>
+              <button onClick={() => onOpen(true)} className="font-caps mx-auto mt-1 flex min-h-11 cursor-pointer items-center gap-2 px-4 text-[.66rem] tracking-[.2em] text-gold-300 hover:text-gold-200">
+                <svg aria-hidden viewBox="0 0 24 24" className="size-3" fill="currentColor"><path d="M6 3l15 9-15 9z" /></svg>WATCH AS A FILM
+              </button>
+              </>
             ) : (
               <div role="status">
                 <p className="font-caps text-[.65rem] tracking-[.25em]">PREPARING YOUR INVITATION</p>

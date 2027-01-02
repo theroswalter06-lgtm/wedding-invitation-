@@ -5,9 +5,9 @@ const Icon = ({ d }: { d: string }) => (
   <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 );
 
-type Props = { playing: boolean; muted: boolean; onToggle: () => void; onMute: () => void };
+type Props = { playing: boolean; muted: boolean; onToggle: () => void; onMute: () => void; onFilm: () => void };
 
-export default function MusicPlayer({ playing, muted, onToggle, onMute }: Props) {
+export default function MusicPlayer({ playing, muted, onToggle, onMute, onFilm }: Props) {
   const btn = "grid size-10 cursor-pointer place-items-center rounded-full hover:bg-gold-500/20";
   return (
     <div className="fixed right-2 top-2 z-[46] flex items-center gap-0.5 rounded-full border border-gold-500/70 bg-wine-950/90 p-1 shadow-lg md:bottom-5 md:right-4 md:top-auto"
@@ -22,6 +22,9 @@ export default function MusicPlayer({ playing, muted, onToggle, onMute }: Props)
       </button>
       <button className={btn} onClick={onMute} aria-label={muted ? "Unmute music" : "Mute music"} aria-pressed={muted}>
         <Icon d={muted ? "M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6" : "M4 9h4l5-4v14l-5-4H4zM17 8.5a5 5 0 010 7M19.5 6a8.5 8.5 0 010 12"} />
+      </button>
+      <button className={btn} onClick={onFilm} aria-label="Watch as a film" title="Watch as a film">
+        <Icon d="M4 5h16v14H4zM8 5v14M16 5v14M4 9.700h4M4 14.300h4M16 9.700h4M16 14.300h4" />
       </button>
     </div>
   );
